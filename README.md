@@ -1,27 +1,25 @@
-patches the Minecraft2Shell exploit on older unpatched versions
+# unhinted
 
-## why
+turns off truetype font hinting in minecraft. it is a stopgap for older bundled freetype libraries, not a replacement for updating minecraft and its launcher.
 
-hinting is a small program stored inside a font file. the font library runs it when it draws a letter. a bug in that step (the minecraft2shell bug, freetype issue 1419) let a crafted font in a resource pack run code on your pc. with hinting off, that code never runs.
+## where it is needed
 
-## is this the real fix?
+as of nov 28 2026, the current official manifests for every minecraft release from 1.20.5 through 1.21.11 use older freetype libraries without the fix. use this mod with those versions. the current official manifests for minecraft 26.1, 26.2, and 26.3 use patched freetype 2.15.0, so the mod is not needed there. restart the launcher to download the current libraries. third-party launchers should use the current official minecraft libraries.
 
-no. mojang's fix is the real fix. minecraft 26.3 now ships a patched freetype, so on 26.3 you only need to fully restart your launcher. you don't need this mod there.
+## what it changes
 
-this mod is a stopgap for older versions that don't have a fix: 1.20.5 to 26.2.
+unhinted adds freetype's `ft_load_no_hinting` flag to `ft_load_glyph` calls made by minecraft's `truetypeglyphprovider` and `nativeimage` classes. this prevents truetype hinting instructions from running on those calls. some text may look softer. the mod does not patch freetype itself or prove that every other freetype bug is fixed.
 
-## what it does
+## tested versions
 
-it adds the no-hinting flag to every glyph load for truetype fonts. small text can look a little softer.
+headless fabric client tests with a truetype resource pack passed on 1.20.5, 1.21.11, 26.1, 26.2, and 26.3. logs confirm client startup, pack reload, and truetype glyph calls on all five; transformed-class output confirms both injections on all five. the rebuilt jar has identical class bytes and was rerun on 1.21.11. the 26.x tests show compatibility only, not a need for the mod.
 
-## versions
+requires fabric loader 0.15.10 or newer and java 21 or newer. minecraft 26.1, 26.2, and 26.3 require java 25. client-side only. fabric api is not required. if a required injection fails, the mod stops loading at startup.
 
-minecraft 1.20.5 to 1.21.11 and 26.1 to 26.2. 26.3 loads it too but doesn't need it. fabric loader 0.15.10 or newer, java 21 or newer. client only. no fabric api needed.
+## safety
 
-if the font code isn't found on a version, the game stops with an error at startup. it won't run unprotected. tested: the mod loaded in a real headless fabric client with a ttf font pack on every listed version, and the game reached the title screen with no crash.
+only accept resource packs from sources you trust. you can disable server resource packs in a server's edit screen. keep minecraft and the launcher updated even if you use this mod.
 
-## also
+## ai disclosure
 
-only accept resource packs from servers you trust. you can set server resource packs to disabled in a server's edit screen.
-
-this mod was written with the help of ai.
+this project was written with help from ai.
